@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Affiliate Block Builder PRO</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box}
+body{
+  margin:0;
+  font-family:'Inter',sans-serif;
+  background:#f3f4f6;
+  transition:0.3s;
+}
+
+.dark{
+  background:#111827;
+  color:#fff;
+}
+
+.wrapper{
+  display:flex;
+  min-height:100vh;
+}
+
+.sidebar{
+  width:230px;
+  background:#111827;
+  color:#fff;
+  padding:25px;
+}
+
+.sidebar h2{
+  margin-top:0;
+  font-size:20px;
+}
+
+.sidebar button{
+  width:100%;
+  margin-top:15px;
+  padding:10px;
+  border:none;
+  border-radius:8px;
+  cursor:pointer;
+}
+
+.main{
+  flex:1;
+  padding:30px;
+}
+
+.card{
+  background:#fff;
+  padding:25px;
+  border-radius:18px;
+  box-shadow:0 10px 30px rgba(0,0,0,0.08);
+  margin-bottom:25px;
+}
+
+.dark .card{
+  background:#1f2937;
+}
+
+input, select{
+  width:100%;
+  padding:12px;
+  border-radius:10px;
+  border:1px solid #ddd;
+  margin-top:6px;
+  margin-bottom:15px;
+}
+
+button.primary{
+  background:#111827;
+  color:#fff;
+  padding:12px 18px;
+  border:none;
+  border-radius:10px;
+  cursor:pointer;
+}
+
+.preview{
+  text-align:center;
+  padding:20px;
+  border-radius:15px;
+  background:#f9fafb;
+}
+
+.dark .preview{
+  background:#374151;
+}
+
+.pulse{
+  animation:pulse 2s infinite;
+}
+
+@keyframes pulse{
+  0%{transform:scale(1)}
+  50%{transform:scale(1.05)}
+  100%{transform:scale(1)}
+}
+
+pre{
+  background:#111827;
+  color:#00ff9c;
+  padding:20px;
+  border-radius:15px;
+  overflow:auto;
+  font-size:13px;
+}
+.badge{
+  position:absolute;
+  background:red;
+  color:#fff;
+  padding:5px 10px;
+  border-radius:20px;
+  font-size:12px;
+  top:10px;
+  left:10px;
+}
+.image-wrap{
+  position:relative;
+  display:inline-block;
+}
+</style>
+</head>
+<body>
+
+<div class="wrapper">
+
+<div class="sidebar">
+  <h2>Affiliate PRO</h2>
+  <button onclick="toggleDark()">Toggle Dark Mode</button>
+</div>
+
+<div class="main">
+
+<div class="card">
+<h3>Tạo Block</h3>
+
+<label>Link Affiliate</label>
+<input type="text" id="affiliate">
+
+<label>Link Ảnh</label>
+<input type="text" id="image">
+
+<label>Text Nút</label>
+<input type="text" id="text" placeholder="Mua ngay">
+
+<label>Chọn Style Nút</label>
+<select id="style">
+  <option value="shopee">Shopee</option>
+  <option value="lazada">Lazada</option>
+  <option value="tiktok">TikTok</option>
+  <option value="gradient">Gradient</option>
+  <option value="minimal">Minimal</option>
+</select>
+
+<label>
+<input type="checkbox" id="sale"> Thêm Badge SALE
+</label>
+
+<br><br>
+<button class="primary" onclick="generate()">Generate</button>
+<button class="primary" onclick="copyCode()">Copy</button>
+
+</div>
+
+<div class="card">
+<h3>Preview</h3>
+<div class="preview" id="preview"></div>
+</div>
+
+<div class="card">
+<h3>Code</h3>
+<pre id="output"></pre>
+</div>
+
+</div>
+</div>
+
+<script>
+function toggleDark(){
+  document.body.classList.toggle("dark");
+}
+
+function getStyle(style){
+  switch(style){
+    case "shopee":
+      return "background:#ff5722;color:#fff;";
+    case "lazada":
+      return "background:#0f146d;color:#fff;";
+    case "tiktok":
+      return "background:#000;color:#fff;";
+    case "gradient":
+      return "background:linear-gradient(45deg,#667eea,#764ba2);color:#fff;";
+    case "minimal":
+      return "background:#fff;color:#111;border:2px solid #111;";
+  }
+}
+
+function generate(){
+  const affiliate=document.getElementById("affiliate").value.trim();
+  const image=document.getElementById("image").value.trim();
+  const text=document.getElementById("text").value || "Mua ngay";
+  const style=document.getElementById("style").value;
+  const sale=document.getElementById("sale").checked;
+
+  if(!affiliate && !image){
+    alert("Nhập ít nhất affiliate hoặc image");
+    return;
+  }
+
+  let html='<div style="text-align:center;margin:20px 0;">';
+
+  if(image){
+    html+='<div class="image-wrap">';
+    if(sale) html+='<div class="badge">SALE</div>';
+    html+=`<img src="${image}" style="max-width:100%;border-radius:15px;">`;
+    html+='</div><br><br>';
+  }
+
+  if(affiliate){
+    html+=`<a href="${affiliate}" target="_blank" rel="nofollow sponsored"
+    class="pulse"
+    style="display:inline-block;padding:14px 28px;border-radius:12px;font-weight:600;${getStyle(style)}text-decoration:none;">
+    🛒 ${text}
+    </a>`;
+  }
+
+  html+='</div>';
+
+  document.getElementById("preview").innerHTML=html;
+  document.getElementById("output").textContent=html;
+}
+
+function copyCode(){
+  const code=document.getElementById("output").textContent;
+  if(!code){alert("Chưa có code");return;}
+  navigator.clipboard.writeText(code);
+  alert("Đã copy!");
+}
+</script>
+
+</body>
+</html>
